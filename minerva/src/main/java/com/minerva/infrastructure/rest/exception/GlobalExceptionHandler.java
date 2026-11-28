@@ -4,6 +4,7 @@ import com.minerva.application.exceptions.UnauthorizedActionException;
 import com.minerva.application.exceptions.ConflictException;
 import com.minerva.application.exceptions.ResourceNotFoundException;
 import com.minerva.application.exceptions.ReportRowLimitExceededException;
+import com.minerva.infrastructure.rest.logging.LogSanitizer;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -116,14 +117,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleDataIntegrity(
             DataIntegrityViolationException ex, HttpServletRequest request) {
-        log.warn("Conflicto de integridad en {} {}", request.getMethod(), request.getRequestURI());
+        log.warn("Conflicto de integridad method={} path={}", request.getMethod(),
+                LogSanitizer.sanitize(request.getRequestURI()));
         return response(HttpStatus.CONFLICT,
                 "La operación entra en conflicto con datos existentes.", request);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleGenericException(Exception ex, HttpServletRequest request) {
-        log.error("Error no controlado en {} {}", request.getMethod(), request.getRequestURI(), ex);
+        // Do not attach the throwable: exception messages may contain credentials,
+        // connection strings or request data. CorrelationIdFilter supplies requestId.
+        log.error("Error no controlado method={} path={} exceptionType={}",
+                request.getMethod(), LogSanitizer.sanitize(request.getRequestURI()), ex.getClass().getName());
         return response(HttpStatus.INTERNAL_SERVER_ERROR,
                 "Ocurrió un error interno. Intentá nuevamente más tarde.", request);
     }

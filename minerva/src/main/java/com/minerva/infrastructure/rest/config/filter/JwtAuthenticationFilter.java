@@ -2,6 +2,7 @@ package com.minerva.infrastructure.rest.config.filter;
 
 import com.minerva.infrastructure.rest.service.JwtService;
 import com.minerva.infrastructure.rest.exception.SecurityErrorWriter;
+import com.minerva.infrastructure.rest.logging.LogSanitizer;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -84,7 +85,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 SecurityContextHolder.getContext().setAuthentication(authToken);
 
-                log.info("User logeado: {} - Ruta: {}", username, request.getRequestURI());
+                log.info("Solicitud autenticada method={} path={}", request.getMethod(),
+                        LogSanitizer.sanitize(request.getRequestURI()));
             }
 
         } catch (ExpiredJwtException e) {

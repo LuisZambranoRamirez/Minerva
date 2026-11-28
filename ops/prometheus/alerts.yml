@@ -1,0 +1,41 @@
+groups:
+  - name: minerva-availability
+    rules:
+      - alert: MinervaTargetDown
+        expr: up{job="minerva"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Minerva no puede ser consultado por Prometheus
+      - alert: MinervaHighServerErrorRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="minerva",status=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(http_server_requests_seconds_count{job="minerva"}[5m])), 0.001)
+          > 0.01
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Más del 1% de solicitudes de Minerva terminan en 5xx
+      - alert: MinervaHighP95Latency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_server_requests_seconds_bucket{job="minerva"}[5m])))
+          > 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: La latencia p95 de Minerva supera 3 segundos
+  - name: minerva-business
+    rules:
+      - alert: MinervaCriticalBusinessOperationFailures
+        expr: |
+          sum(rate(minerva_business_operations_total{outcome="server_error"}[5m])) > 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Una operación crítica de pedidos, inventario o reportes falla con 5xx

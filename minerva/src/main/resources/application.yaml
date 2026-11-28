@@ -37,6 +37,17 @@ management:
       group:
         readiness:
           include: readinessState,db
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+logging:
+  structured:
+    format:
+      # Spring Boot 4 native structured logging avoids an additional encoder
+      # dependency. Override only with another Spring-supported format.
+      console: ${LOG_STRUCTURED_FORMAT_CONSOLE:logstash}
 
 jwt:
   secret: ${JWT_SECRET:}
