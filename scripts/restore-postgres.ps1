@@ -5,6 +5,8 @@ param(
     [Parameter(Mandatory = $true)][string]$ConfirmRestore,
     [ValidateSet('local', 'test', 'staging')][string]$EnvironmentName = 'local',
     [string]$EncryptionPassword = $env:MINERVA_BACKUP_ENCRYPTION_PASSWORD,
+    [ValidateSet('prefer', 'require', 'verify-ca', 'verify-full')]
+    [string]$SslMode = $env:PGSSLMODE,
     [switch]$AllowRemote,
     [switch]$ValidateOnly
 )
@@ -39,6 +41,12 @@ $connection = Resolve-PostgresConnection $DatabaseUrl
 $expectedConfirmation = "RESTORE $($connection.Database)@$($connection.Host)"
 if ($ConfirmRestore -cne $expectedConfirmation) { throw "Confirmación inválida. Usá exactamente: $expectedConfirmation" }
 $localHosts = @('localhost', '127.0.0.1', '::1')
+if ([string]::IsNullOrWhiteSpace($SslMode)) {
+    $SslMode = if ($connection.Host -in $localHosts) { 'prefer' } else { 'require' }
+}
+if ($connection.Host -notin $localHosts -and $SslMode -eq 'prefer') {
+    throw 'Las restauraciones remotas requieren TLS.'
+}
 if ($connection.Host -notin $localHosts -and -not $AllowRemote) {
     throw 'La restauración remota está bloqueada. Usá una base aislada local o agregá -AllowRemote de forma explícita.'
 }
@@ -66,6 +74,7 @@ $psql = Resolve-CommandPath 'psql'
 $workingBackup = (Resolve-Path -LiteralPath $BackupPath).Path
 $temporaryBackup = $null
 $previousPassword = $env:PGPASSWORD
+$previousSslMode = $env:PGSSLMODE
 $previousEncryptionPassword = $env:MINERVA_BACKUP_ENCRYPTION_PASSWORD
 
 try {
@@ -81,6 +90,7 @@ try {
     }
 
     $env:PGPASSWORD = $connection.Password
+    $env:PGSSLMODE = $SslMode
     $tableCount = & $psql --host $connection.Host --port $connection.Port --username $connection.Username `
         --dbname $connection.Database --tuples-only --no-align `
         --command "SELECT count(*) FROM information_schema.tables WHERE table_schema='public';"
@@ -97,5 +107,6 @@ finally {
         Remove-Item -LiteralPath $temporaryBackup -Force
     }
     $env:PGPASSWORD = $previousPassword
+    $env:PGSSLMODE = $previousSslMode
     $env:MINERVA_BACKUP_ENCRYPTION_PASSWORD = $previousEncryptionPassword
 }

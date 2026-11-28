@@ -43,8 +43,9 @@ Prometheus requieren rol ADMIN. Los logs se emiten en JSON mediante structured
 logging nativo de Spring Boot e incluyen un `requestId` seguro que también se
 devuelve en `X-Request-ID`.
 
-Minerva registra métricas de baja cardinalidad para crear pedidos de cliente,
-confirmar, cancelar y entregar pedidos y exportar movimientos de inventario.
+Minerva registra métricas de baja cardinalidad para crear y cancelar pedidos de
+cliente, confirmar, preparar, despachar, cancelar y entregar pedidos internos y
+exportar movimientos de inventario.
 Cada operación se clasifica como `success`, `rejected` o `server_error` y se
 mide su duración.
 
@@ -86,7 +87,8 @@ Hasta entonces, cualquier valor es un objetivo del plan y no un resultado.
 
 ## 13.2. Backups y disponibilidad
 
-El workflow `PostgreSQL backup` ejecuta un `pg_dump` custom, cifra el resultado
+El workflow `PostgreSQL backup` instala el cliente PostgreSQL 17, exige TLS para
+la conexión pública y ejecuta un `pg_dump` custom. Luego cifra el resultado
 con AES-256-CBC/PBKDF2, calcula SHA-256 y conserva el artefacto durante 14 días.
 Su ejecución programada solo está activa cuando el archivo y los secrets existen
 en la rama predeterminada.

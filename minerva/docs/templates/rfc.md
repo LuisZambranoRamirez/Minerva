@@ -37,9 +37,9 @@
 
 ## Plan de implementación
 
-1. 
-2. 
-3. 
+1.
+2.
+3.
 
 - **Responsable de implementación:**
 - **Ventana propuesta:**

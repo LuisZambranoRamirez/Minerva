@@ -7,12 +7,25 @@
 - `requestId`, método y ruta en MDC;
 - `/livez` y `/readyz` públicos sin detalles internos;
 - `/actuator/prometheus` restringido a ADMIN;
-- métricas HTTP y métricas de operaciones críticas de baja cardinalidad;
+- métricas HTTP y métricas de operaciones críticas de baja cardinalidad,
+  incluyendo creación/cancelación del cliente, confirmación, preparación,
+  despacho, cancelación, entrega y exportación de inventario;
 - reglas propuestas en `ops/prometheus/alerts.yml`.
 
 Los logs no incluyen headers de autorización, cuerpos, query strings ni secretos.
-Los errores inesperados registran el tipo de excepción, no su mensaje ni el
-throwable completo, porque podrían contener credenciales o datos de entrada.
+Los errores inesperados registran el tipo, los frames internos y los tipos de la
+cadena de causas mediante `SafeLogException`. No copian mensajes, excepciones
+suprimidas ni datos de entrada, porque podrían contener credenciales. Esto
+mantiene diagnóstico técnico sin devolver ni persistir el mensaje sensible.
+
+## Scraping autenticado
+
+`/actuator/prometheus` requiere ADMIN y los JWT expiran. No existe todavía un
+scraper activo en este repositorio. Al integrar Prometheus se debe crear una
+cuenta técnica ADMIN exclusiva, guardar sus credenciales fuera del repositorio y
+rotarlas. Un componente externo deberá obtener y renovar el JWT antes de expirar;
+no se debe guardar un token estático de larga duración. Hasta implementar y
+probar esa renovación, no corresponde afirmar monitoreo Prometheus continuo.
 
 ## Evidencia reproducible
 

@@ -33,7 +33,7 @@ presentarse su ejecución programada como activa.
 - [Pruebas JMeter seguras](minerva/docs/performance-testing.md): perfiles de
   solo lectura, límites, ejecución y reporte HTML.
 - [Guía de evidencias](minerva/docs/evidence-guide.md): contenido y redacción
-  segura de las FIGURAS 1 a 10.
+  segura de las FIGURAS 1 a 15.
 - [Solicitud de servicio](minerva/docs/templates/service-request.md) y
   [solicitud de cambio RFC](minerva/docs/templates/rfc.md).
 - [Runbook de backup y restauración](minerva/docs/backup-restore-runbook.md).

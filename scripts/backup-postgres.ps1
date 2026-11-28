@@ -5,6 +5,8 @@ param(
     [ValidateRange(1, 3650)]
     [int]$RetentionDays = 14,
     [string]$EncryptionPassword = $env:MINERVA_BACKUP_ENCRYPTION_PASSWORD,
+    [ValidateSet('prefer', 'require', 'verify-ca', 'verify-full')]
+    [string]$SslMode = $env:PGSSLMODE,
     [switch]$RequireEncryption,
     [switch]$ValidateOnly
 )
@@ -51,6 +53,13 @@ function Resolve-CommandPath {
 
 if ([string]::IsNullOrWhiteSpace($DatabaseUrl)) { throw 'Definí BACKUP_DATABASE_URL.' }
 $connection = Resolve-PostgresConnection $DatabaseUrl
+$localHosts = @('localhost', '127.0.0.1', '::1')
+if ([string]::IsNullOrWhiteSpace($SslMode)) {
+    $SslMode = if ($connection.Host -in $localHosts) { 'prefer' } else { 'require' }
+}
+if ($connection.Host -notin $localHosts -and $SslMode -eq 'prefer') {
+    throw 'Los backups remotos requieren PGSSLMODE=require, verify-ca o verify-full.'
+}
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path (Split-Path -Parent $PSScriptRoot) 'minerva\tmp\backups'
 }
@@ -75,10 +84,12 @@ $safeDatabase = $connection.Database -replace '[^A-Za-z0-9._-]', '_'
 $plainPath = Join-Path $resolvedOutput "minerva-$safeDatabase-$timestamp.dump"
 $finalPath = $plainPath
 $previousPassword = $env:PGPASSWORD
+$previousSslMode = $env:PGSSLMODE
 $previousEncryptionPassword = $env:MINERVA_BACKUP_ENCRYPTION_PASSWORD
 
 try {
     $env:PGPASSWORD = $connection.Password
+    $env:PGSSLMODE = $SslMode
     Write-OperationLog 'INFO' 'backup_started' @{ database = $connection.Database; encrypted = ($null -ne $openssl) }
     & $pgDump --host $connection.Host --port $connection.Port --username $connection.Username `
         --dbname $connection.Database --format custom --no-owner --no-privileges --file $plainPath
@@ -118,5 +129,6 @@ catch {
 }
 finally {
     $env:PGPASSWORD = $previousPassword
+    $env:PGSSLMODE = $previousSslMode
     $env:MINERVA_BACKUP_ENCRYPTION_PASSWORD = $previousEncryptionPassword
 }

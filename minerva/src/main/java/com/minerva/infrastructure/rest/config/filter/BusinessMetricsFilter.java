@@ -52,7 +52,12 @@ public class BusinessMetricsFilter extends OncePerRequestFilter {
 
     static String operation(String method, String path) {
         if ("POST".equals(method) && "/api/v1/customer/orders".equals(path)) return "customer_order_create";
+        if ("POST".equals(method) && path.matches("/api/v1/customer/orders/[^/]+/cancel")) {
+            return "customer_order_cancel";
+        }
         if ("POST".equals(method) && path.matches("/api/v1/orders/[^/]+/confirm")) return "order_confirm";
+        if ("POST".equals(method) && path.matches("/api/v1/orders/[^/]+/prepare")) return "order_prepare";
+        if ("POST".equals(method) && path.matches("/api/v1/orders/[^/]+/dispatch")) return "order_dispatch";
         if ("POST".equals(method) && path.matches("/api/v1/orders/[^/]+/cancel")) return "order_cancel";
         if ("POST".equals(method) && path.matches("/api/v1/orders/[^/]+/deliver")) return "order_deliver";
         if ("GET".equals(method) && "/api/v1/products/inventory-movements/export".equals(path)) {

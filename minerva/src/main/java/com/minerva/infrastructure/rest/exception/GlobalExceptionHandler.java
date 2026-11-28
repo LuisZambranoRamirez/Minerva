@@ -5,6 +5,7 @@ import com.minerva.application.exceptions.ConflictException;
 import com.minerva.application.exceptions.ResourceNotFoundException;
 import com.minerva.application.exceptions.ReportRowLimitExceededException;
 import com.minerva.infrastructure.rest.logging.LogSanitizer;
+import com.minerva.infrastructure.rest.logging.SafeLogException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -125,10 +126,10 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleGenericException(Exception ex, HttpServletRequest request) {
-        // Do not attach the throwable: exception messages may contain credentials,
-        // connection strings or request data. CorrelationIdFilter supplies requestId.
+        // Preserve stack frames and cause types without copying sensitive messages.
         log.error("Error no controlado method={} path={} exceptionType={}",
-                request.getMethod(), LogSanitizer.sanitize(request.getRequestURI()), ex.getClass().getName());
+                request.getMethod(), LogSanitizer.sanitize(request.getRequestURI()), ex.getClass().getName(),
+                SafeLogException.from(ex));
         return response(HttpStatus.INTERNAL_SERVER_ERROR,
                 "Ocurrió un error interno. Intentá nuevamente más tarde.", request);
     }

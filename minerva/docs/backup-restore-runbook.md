@@ -19,6 +19,11 @@ recomienda activar también backups administrados y recuperación punto en tiemp
   privada si el runner de GitHub no pertenece a la red de Railway.
 - `BACKUP_ENCRYPTION_PASSWORD`: frase robusta y exclusiva para respaldos.
 
+El workflow instala explícitamente `postgresql-client-17`, compatible con el
+PostgreSQL 17 utilizado por las pruebas y esperado en Railway. `PGSSLMODE=require`
+es obligatorio para la URL pública; los scripts solo permiten `prefer` en hosts
+locales y exigen `require`, `verify-ca` o `verify-full` en destinos remotos.
+
 El workflow falla si no hay clave de cifrado. Ninguno de los scripts imprime la
 URL, el usuario ni la contraseña.
 

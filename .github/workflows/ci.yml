@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - Diego
+      - main
   pull_request:
 
 permissions:

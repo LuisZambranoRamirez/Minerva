@@ -30,4 +30,12 @@ class BusinessMetricsFilterTest {
     void ignoresUnrelatedRoutesToAvoidHighCardinalityMetrics() {
         assertNull(BusinessMetricsFilter.operation("GET", "/api/v1/products/123"));
     }
+
+    @Test
+    void mapsEverySupportedOrderTransitionToAStableOperationName() {
+        assertEquals("customer_order_cancel", BusinessMetricsFilter.operation(
+                "POST", "/api/v1/customer/orders/123/cancel"));
+        assertEquals("order_prepare", BusinessMetricsFilter.operation("POST", "/api/v1/orders/123/prepare"));
+        assertEquals("order_dispatch", BusinessMetricsFilter.operation("POST", "/api/v1/orders/123/dispatch"));
+    }
 }

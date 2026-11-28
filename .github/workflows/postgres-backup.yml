@@ -19,15 +19,29 @@ jobs:
     env:
       BACKUP_DATABASE_URL: ${{ secrets.RAILWAY_DATABASE_PUBLIC_URL }}
       MINERVA_BACKUP_ENCRYPTION_PASSWORD: ${{ secrets.BACKUP_ENCRYPTION_PASSWORD }}
-      BACKUP_OUTPUT_DIRECTORY: ${{ runner.temp }}/minerva-backups
+      PGSSLMODE: require
     steps:
       - uses: actions/checkout@v4
 
       - name: Install PostgreSQL client
-        run: sudo apt-get update && sudo apt-get install --yes postgresql-client
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo install -d -m 0755 /usr/share/postgresql-common/pgdg
+          curl --fail --silent --show-error \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+            | sudo tee /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc >/dev/null
+          . /etc/os-release
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
 
       - name: Create encrypted backup
         shell: pwsh
+        env:
+          BACKUP_OUTPUT_DIRECTORY: ${{ runner.temp }}/minerva-backups
         run: >-
           ./scripts/backup-postgres.ps1
           -RetentionDays 14
