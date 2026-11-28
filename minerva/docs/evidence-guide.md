@@ -85,7 +85,7 @@ Todas las figuras deben utilizar el siguiente pie:
 
 ### FIGURA 10. GitHub Actions
 
-- Mostrar el workflow, la rama `Diego`, el commit evaluado y el estado exitoso.
+- Mostrar el workflow, la rama `develop`, el commit evaluado y el estado exitoso.
 - Deben distinguirse los checks Java y JavaScript cuando ambos estén activos.
 - No abrir logs que contengan datos sensibles.
 

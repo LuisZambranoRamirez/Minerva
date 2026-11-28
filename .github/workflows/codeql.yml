@@ -6,7 +6,7 @@ name: CodeQL
 on:
   push:
     branches:
-      - Diego
+      - develop
       - main
   pull_request:
   schedule:

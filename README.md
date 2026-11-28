@@ -1,6 +1,6 @@
 # Minerva
 
-[![CI](https://github.com/LuisZambranoRamirez/Minerva/actions/workflows/ci.yml/badge.svg?branch=Diego)](https://github.com/LuisZambranoRamirez/Minerva/actions/workflows/ci.yml)
+[![CI](https://github.com/LuisZambranoRamirez/Minerva/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/LuisZambranoRamirez/Minerva/actions/workflows/ci.yml)
 
 Backend de distribución construido con Java 25, Spring Boot y PostgreSQL.
 
@@ -13,7 +13,7 @@ El catálogo demo con imágenes, sus datos y el arranque local seguro están doc
 ## Integración continua
 
 GitHub Actions ejecuta `clean test` en Ubuntu con Java 25 (Temurin) ante cada
-push a `Diego` y en todos los pull requests. Las pruebas de integración usan
+push a `develop` y en todos los pull requests. Las pruebas de integración usan
 Testcontainers con el Docker disponible en el runner; el workflow no levanta un
 servicio PostgreSQL ni configura credenciales de base de datos o JWT.
 
@@ -25,7 +25,7 @@ esté deshabilitado para evitar análisis duplicados.
 
 Dependabot revisa semanalmente Maven, GitHub Actions y Docker. Tanto Dependabot
 como los workflows programados se activan desde la rama predeterminada del
-repositorio; mientras la configuración exista únicamente en `Diego`, no debe
+repositorio; mientras la configuración exista únicamente en `develop`, no debe
 presentarse su ejecución programada como activa.
 
 ## Rendimiento, monitoreo y evidencia
