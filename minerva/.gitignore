@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local performance evidence and temporary secrets ###
+/tmp/
+/performance/jmeter/*.jtl
+/performance/jmeter/jmeter.log
+/performance/jmeter/runtime.properties
+/performance/jmeter/report/

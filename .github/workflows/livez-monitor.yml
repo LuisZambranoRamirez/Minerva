@@ -1,0 +1,58 @@
+name: Production liveness check
+
+# Scheduled workflows run only from the repository's default branch. This is a
+# basic external probe and must not be presented as historical SLA evidence.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-livez-monitor
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      LIVEZ_URL: https://backend-production-48c8.up.railway.app/livez
+
+    steps:
+      - name: Check production liveness
+        id: probe
+        shell: bash
+        run: |
+          set +e
+          checked_at="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          http_code="$(curl --silent --show-error --location \
+            --connect-timeout 5 --max-time 15 \
+            --output livez-response.txt --write-out '%{http_code}' \
+            "$LIVEZ_URL")"
+          curl_exit=$?
+
+          echo "checked_at=$checked_at" >> "$GITHUB_OUTPUT"
+          echo "http_code=${http_code:-unavailable}" >> "$GITHUB_OUTPUT"
+          echo "curl_exit=$curl_exit" >> "$GITHUB_OUTPUT"
+
+          if [ "$curl_exit" -ne 0 ] || [ "$http_code" != "200" ]; then
+            exit 1
+          fi
+
+      - name: Write check summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Production liveness check"
+            echo
+            echo "- Endpoint: \`$LIVEZ_URL\`"
+            echo "- Checked at (UTC): \`${{ steps.probe.outputs.checked_at || 'not available' }}\`"
+            echo "- HTTP status: \`${{ steps.probe.outputs.http_code || 'not available' }}\`"
+            echo "- curl exit code: \`${{ steps.probe.outputs.curl_exit || 'not available' }}\`"
+            echo
+            echo "> This individual probe is operational evidence only; it does not establish an availability SLA."
+          } >> "$GITHUB_STEP_SUMMARY"
