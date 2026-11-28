@@ -1,0 +1,49 @@
+name: Incidente operativo
+description: Registrar una interrupción, degradación o riesgo para datos de Minerva
+title: "[INCIDENTE] "
+labels: ["incident"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No incluyas contraseñas, tokens, cadenas de conexión ni datos personales.
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Prioridad
+      options: ["P1 - Crítica", "P2 - Alta", "P3 - Media", "P4 - Baja"]
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción
+      description: Qué ocurrió, cuándo y qué función se vio afectada.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impacto
+      description: Usuarios, procesos y datos afectados.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidencia redactada
+      description: Request ID, estado de health checks y logs sin secretos.
+    validations:
+      required: true
+  - type: textarea
+    id: mitigation
+    attributes:
+      label: Contención o recuperación
+      description: Acciones realizadas y validaciones posteriores.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Verificación de seguridad
+      options:
+        - label: Confirmo que la evidencia no contiene secretos ni datos personales innecesarios.
+          required: true

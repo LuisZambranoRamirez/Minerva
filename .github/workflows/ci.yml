@@ -31,3 +31,31 @@ jobs:
 
       - name: Run tests
         run: ./minerva/mvnw -f ./minerva/pom.xml clean test
+
+  frontend-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Run JavaScript tests
+        run: node --test minerva/src/test/js/*.test.mjs
+
+  operations-static-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate operational scripts and guards
+        shell: pwsh
+        run: ./scripts/test-operations-static.ps1

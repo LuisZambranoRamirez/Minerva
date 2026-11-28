@@ -1,0 +1,42 @@
+name: PostgreSQL backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 7 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-postgres-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BACKUP_DATABASE_URL: ${{ secrets.RAILWAY_DATABASE_PUBLIC_URL }}
+      MINERVA_BACKUP_ENCRYPTION_PASSWORD: ${{ secrets.BACKUP_ENCRYPTION_PASSWORD }}
+      BACKUP_OUTPUT_DIRECTORY: ${{ runner.temp }}/minerva-backups
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install --yes postgresql-client
+
+      - name: Create encrypted backup
+        shell: pwsh
+        run: >-
+          ./scripts/backup-postgres.ps1
+          -RetentionDays 14
+          -RequireEncryption
+
+      - name: Upload encrypted backup and hash
+        uses: actions/upload-artifact@v4
+        with:
+          name: minerva-postgres-${{ github.run_id }}
+          path: ${{ runner.temp }}/minerva-backups/*
+          if-no-files-found: error
+          retention-days: 14
