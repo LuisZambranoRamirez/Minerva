@@ -3,8 +3,10 @@
 ## Alcance y decisiones
 
 El backup usa `pg_dump --format custom` porque permite validación y restauración
-selectiva mediante `pg_restore`. El workflow cifra el archivo con AES-256-CBC y
-PBKDF2 antes de subirlo como artefacto. Se eligió el formato estructurado nativo
+selectiva mediante `pg_restore`. El workflow cifra el archivo con AES-256-CBC,
+PBKDF2-SHA256 y 200.000 iteraciones antes de subirlo como artefacto. El hash
+SHA-256 detecta corrupción accidental, pero no sustituye una firma autenticada.
+Se eligió el formato estructurado nativo
 de Spring Boot para logs, evitando agregar un encoder externo.
 
 El artefacto de GitHub es una copia académica y operativa de corto plazo, no

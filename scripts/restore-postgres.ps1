@@ -74,7 +74,7 @@ try {
         $openssl = Resolve-CommandPath 'openssl'
         $temporaryBackup = Join-Path ([IO.Path]::GetTempPath()) "minerva-restore-$([Guid]::NewGuid()).dump"
         $env:MINERVA_BACKUP_ENCRYPTION_PASSWORD = $EncryptionPassword
-        & $openssl enc -d -aes-256-cbc -pbkdf2 -in $workingBackup -out $temporaryBackup `
+        & $openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -in $workingBackup -out $temporaryBackup `
             -pass env:MINERVA_BACKUP_ENCRYPTION_PASSWORD
         if ($LASTEXITCODE -ne 0) { throw 'No se pudo descifrar el backup.' }
         $workingBackup = $temporaryBackup

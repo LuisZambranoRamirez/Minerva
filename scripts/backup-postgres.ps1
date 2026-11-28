@@ -89,7 +89,7 @@ try {
     if ($null -ne $openssl) {
         $env:MINERVA_BACKUP_ENCRYPTION_PASSWORD = $EncryptionPassword
         $encryptedPath = "$plainPath.enc"
-        & $openssl enc -aes-256-cbc -pbkdf2 -salt -in $plainPath -out $encryptedPath `
+        & $openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -salt -in $plainPath -out $encryptedPath `
             -pass env:MINERVA_BACKUP_ENCRYPTION_PASSWORD
         if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $encryptedPath)) {
             throw "OpenSSL finalizó con código $LASTEXITCODE."
