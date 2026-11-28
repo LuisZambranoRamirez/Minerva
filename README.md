@@ -17,6 +17,48 @@ push a `Diego` y en todos los pull requests. Las pruebas de integración usan
 Testcontainers con el Docker disponible en el runner; el workflow no levanta un
 servicio PostgreSQL ni configura credenciales de base de datos o JWT.
 
+Un job independiente utiliza Node 24 para ejecutar todas las suites
+`minerva/src/test/js/*.test.mjs` sin instalar dependencias. CodeQL avanzado está
+configurado para Java/Kotlin y JavaScript/TypeScript; antes de activarlo en la
+rama predeterminada se debe comprobar que el análisis predeterminado de CodeQL
+esté deshabilitado para evitar análisis duplicados.
+
+Dependabot revisa semanalmente Maven, GitHub Actions y Docker. Tanto Dependabot
+como los workflows programados se activan desde la rama predeterminada del
+repositorio; mientras la configuración exista únicamente en `Diego`, no debe
+presentarse su ejecución programada como activa.
+
+## Rendimiento, monitoreo y evidencia
+
+- [Pruebas JMeter seguras](minerva/docs/performance-testing.md): perfiles de
+  solo lectura, límites, ejecución y reporte HTML.
+- [Guía de evidencias](minerva/docs/evidence-guide.md): contenido y redacción
+  segura de las FIGURAS 1 a 10.
+- [Solicitud de servicio](minerva/docs/templates/service-request.md) y
+  [solicitud de cambio RFC](minerva/docs/templates/rfc.md).
+- [Runbook de backup y restauración](minerva/docs/backup-restore-runbook.md).
+- [Runbook de observabilidad](minerva/docs/observability-runbook.md).
+
+El smoke local se prepara con:
+
+```powershell
+.\scripts\run-jmeter.ps1 -Profile public-smoke
+```
+
+Los perfiles autenticados están bloqueados fuera de localhost. El smoke remoto
+solo admite una ejecución pública de 1 hilo × 1 iteración y requiere confirmar
+explícitamente el host. Los resultados se escriben en `minerva/tmp/jmeter/` y
+no se versionan.
+
+El workflow `Production liveness check` consulta `/livez` manualmente y cada 30
+minutos una vez que se encuentre en la rama predeterminada. Es una evidencia
+operativa básica, no una medición histórica de SLA.
+
+El workflow `PostgreSQL backup` genera diariamente un `pg_dump` custom cifrado
+y su hash, siempre que los secrets estén configurados en la rama predeterminada.
+La restauración nunca es automática: debe realizarse primero en una base aislada
+siguiendo el runbook y conservar evidencia de la prueba.
+
 ## Preparar PostgreSQL
 
 El proyecto usa Flyway para crear y actualizar el esquema. Hibernate conserva
