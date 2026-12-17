@@ -3,18 +3,15 @@ package com.minerva.domain.entities.sale;
 import com.minerva.domain.entities.auditEvent.NumericAttribute;
 import com.minerva.domain.entities.auditEvent.ArrayAttribute;
 import com.minerva.domain.entities.auditEvent.StringAttribute;
-import com.minerva.domain.entities.customer.CustomerId;
+import com.minerva.domain.valueObject.id.*;
 import com.minerva.domain.entities.product.SaleProduct;
 import com.minerva.domain.entities.auditEvent.Attribute;
 import com.minerva.domain.exceptions.*;
 import com.minerva.domain.valueObject.ProductQuantity;
 import com.minerva.domain.valueObject.Money;
-import com.minerva.domain.entities.product.ProductId;
 import com.minerva.domain.services.Result;
 import com.minerva.domain.entities.Entity;
 import com.minerva.domain.constants.PaymentMethod;
-import com.minerva.domain.valueObject.id.CustomerIdImpl;
-import com.minerva.domain.valueObject.id.SaleIdImpl;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -28,8 +25,8 @@ public class Sale extends Entity<SaleId> implements SaleProduct {
     private final Map<ProductId, SaleDetail> saleDetails = new HashMap<>();
 
     public Sale(UUID customerId, List<SaleItemCreateDTO> items) throws DomainException {
-        super(SaleIdImpl.generate());
-        this.customerId = new CustomerIdImpl(customerId);
+        super(SaleId.generate());
+        this.customerId = new CustomerId(customerId);
         this.addSaleItem(items);
         this.registrationDate = LocalDateTime.now();
     }

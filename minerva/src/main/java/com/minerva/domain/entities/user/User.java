@@ -14,7 +14,7 @@ import com.minerva.domain.valueObject.DNI;
 import com.minerva.domain.entities.Entity;
 import com.minerva.domain.valueObject.id.UserName;
 
-public class User extends Entity<UserId> implements UserReader {
+public class User extends Entity<UserName> implements UserReader {
     private final DNI dni;
     private final UserName username;
     private PasswordHash passwordHash;

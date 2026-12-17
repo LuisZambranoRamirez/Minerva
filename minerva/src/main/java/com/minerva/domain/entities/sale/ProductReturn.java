@@ -9,7 +9,7 @@ import com.minerva.domain.exceptions.DomainException;
 import com.minerva.domain.exceptions.MinimumAmountException;
 import com.minerva.domain.exceptions.NullValueException;
 import com.minerva.domain.entities.Entity;
-import com.minerva.domain.valueObject.id.ProductReturnIdImpl;
+import com.minerva.domain.valueObject.id.ProductReturnId;
 
 import java.time.LocalDateTime;
 import java.util.Set;
@@ -24,7 +24,7 @@ class ProductReturn extends Entity<ProductReturnId> {
         if (quantity != null && quantity.isZeroOrLess()) throw new MinimumAmountException("La cantidad a devolver debe ser mayor a cero.");
         if (reason == null) throw new NullValueException("La razón de la devolución no puede estar vacío.");
 
-        super(ProductReturnIdImpl.generate());
+        super(ProductReturnId.generate());
 
         this.quantity = quantity;
         this.reason = reason;

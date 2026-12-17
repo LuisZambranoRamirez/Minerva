@@ -10,12 +10,12 @@ import com.minerva.domain.exceptions.DomainException;
 import com.minerva.domain.entities.Entity;
 import com.minerva.domain.valueObject.RUC;
 import com.minerva.domain.valueObject.SupplierName;
-import com.minerva.domain.valueObject.id.SupplierIdImpl;
+import com.minerva.domain.valueObject.id.SupplierId;
 
 import java.time.LocalDateTime;
 import java.util.*;
 
-public class Supplier extends Entity<SupplierId> {
+public class Supplier extends Entity<com.minerva.domain.entities.supplier.SupplierId> {
     private final SupplierName supplierName;
     // Puede ser null
     private RUC ruc;
@@ -24,7 +24,7 @@ public class Supplier extends Entity<SupplierId> {
     private final LocalDateTime registrationDate;
 
     public Supplier(String supplierName, String ruc, String phoneNumber) throws DomainException {
-        super(SupplierIdImpl.generate());
+        super(SupplierId.generate());
         if (ruc != null) this.ruc = new RUC(ruc);
         if (phoneNumber != null) this.phoneNumber = new PhoneNumber(phoneNumber);
         this.supplierName = new SupplierName(supplierName);
@@ -32,9 +32,9 @@ public class Supplier extends Entity<SupplierId> {
     }
 
     public Supplier(UUID supplierId, String supplierName, String ruc, String phoneNumber, LocalDateTime registrationDate) {
-        SupplierId supplierIdValue;
+        com.minerva.domain.entities.supplier.SupplierId supplierIdValue;
         try {
-            supplierIdValue = new SupplierIdImpl(supplierId);
+            supplierIdValue = new SupplierId(supplierId);
             this.supplierName = new SupplierName(supplierName);
             this.registrationDate = registrationDate;
             if (ruc != null) this.ruc = new RUC(ruc);

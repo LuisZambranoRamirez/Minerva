@@ -2,13 +2,11 @@ package com.minerva.domain.valueObject.id;
 
 import com.minerva.domain.entities.auditEvent.Attribute;
 import com.minerva.domain.entities.auditEvent.StringAttribute;
-import com.minerva.domain.entities.user.UserId;
 import com.minerva.domain.exceptions.InvalidDomainArgumentException;
-import com.minerva.domain.valueObject.ValueObject;
 
 import java.util.Set;
 
-public final class UserName extends ValueObject<String> implements UserId {
+public final class UserName extends Id<String> {
 
     private static final int MIN_LENGTH = 3;
     private static final int MAX_LENGTH = 30;

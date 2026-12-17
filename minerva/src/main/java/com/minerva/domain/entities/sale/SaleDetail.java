@@ -8,7 +8,7 @@ import com.minerva.domain.exceptions.UnexpectedDomainException;
 import com.minerva.domain.entities.Entity;
 import com.minerva.domain.valueObject.ProductQuantity;
 import com.minerva.domain.valueObject.Money;
-import com.minerva.domain.valueObject.id.SaleDetailIdImpl;
+import com.minerva.domain.valueObject.id.SaleDetailId;
 
 import java.util.Set;
 
@@ -21,7 +21,7 @@ class SaleDetail extends Entity<SaleDetailId> {
         if (quantity != null && quantity.isZeroOrLess()) throw new DomainException("La CANTIDAD DE PRODUCTO debe ser mayor a 0.");
         if (unitPrice != null && unitPrice.isZeroOrLess()) throw new DomainException("El PRECIO UNITARIO debe ser mayor a 0.");
 
-        super(SaleDetailIdImpl.generate());
+        super(SaleDetailId.generate());
 
         this.quantity = quantity;
         this.unitPrice = unitPrice;

@@ -5,10 +5,9 @@ import java.util.Set;
 
 import com.minerva.domain.constants.Permission;
 import com.minerva.domain.entities.Entity;
-import com.minerva.domain.entities.user.UserId;
 import com.minerva.domain.exceptions.InvalidDomainArgumentException;
 import com.minerva.domain.exceptions.NullValueException;
-import com.minerva.domain.valueObject.id.AuditEventIdImpl;
+import com.minerva.domain.valueObject.id.AuditEventId;
 import com.minerva.domain.valueObject.id.UserName;
 
 public class AuditEvent extends Entity<AuditEventId> {
@@ -22,7 +21,7 @@ public class AuditEvent extends Entity<AuditEventId> {
         if (permission == null) throw new NullValueException("El permiso no puede ser nulo.");
         if (auditable == null) throw new NullValueException("La entidad no puede ser nula.");
 
-        super(AuditEventIdImpl.generate());
+        super(AuditEventId.generate());
         this.permission = permission;
         this.userId = new UserName(userName);
         this.auditable = auditable;

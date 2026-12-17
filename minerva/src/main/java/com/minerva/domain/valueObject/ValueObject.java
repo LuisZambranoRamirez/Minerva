@@ -16,6 +16,7 @@ public abstract class ValueObject<V> {
         return value;
     }
 
+    // REcomendaion: poner esto en protected porque esto es usa pricnipalmente como auditorai y otra clase no necesitan saber como se llaman
     public String getClassName() {
         return getClass().getSimpleName();
     }

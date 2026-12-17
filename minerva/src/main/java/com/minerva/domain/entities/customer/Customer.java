@@ -8,7 +8,7 @@ import com.minerva.domain.exceptions.InvalidDomainArgumentException;
 import com.minerva.domain.valueObject.FullName;
 import com.minerva.domain.valueObject.PhoneNumber;
 import com.minerva.domain.services.Result;
-import com.minerva.domain.valueObject.id.CustomerIdImpl;
+import com.minerva.domain.valueObject.id.CustomerId;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -21,7 +21,7 @@ public class Customer extends Entity<CustomerId> {
     private final LocalDateTime registrationDate;
 
     public Customer(String fullName, String phoneNumber) throws InvalidDomainArgumentException {
-        super(CustomerIdImpl.generate());
+        super(CustomerId.generate());
         this.fullName = new FullName(fullName);
         this.registrationDate = LocalDateTime.now();
         if (phoneNumber != null) this.phoneNumber = new PhoneNumber(phoneNumber);

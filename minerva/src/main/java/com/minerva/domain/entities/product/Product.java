@@ -12,7 +12,7 @@ import com.minerva.domain.entities.Entity;
 import com.minerva.domain.entities.sale.ProductSale;
 import com.minerva.domain.exceptions.*;
 import com.minerva.domain.valueObject.*;
-import com.minerva.domain.valueObject.id.ProductIdImpl;
+import com.minerva.domain.valueObject.id.ProductId;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -43,7 +43,6 @@ public class Product extends Entity<ProductId> implements ProductSale {
         return Result.success(null);
     }
 
-    @Override
     public Optional<Money> getModifierPrice(Modifier modifier) {
         return Optional.ofNullable(modifiers.get(modifier));
     }
@@ -61,7 +60,7 @@ public class Product extends Entity<ProductId> implements ProductSale {
             BigDecimal purchasePrice
     ) throws DomainException {
 
-        super(ProductIdImpl.generate());
+        super(ProductId.generate());
         this.sku = new SKU(sku);
         this.productName = new ProductName(productName);
         this.productStock = new ProductStock(saleType, new ProductQuantity(initialStock), new ProductQuantity(reorderLevel));

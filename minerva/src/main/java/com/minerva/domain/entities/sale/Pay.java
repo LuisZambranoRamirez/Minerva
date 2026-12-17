@@ -7,7 +7,7 @@ import com.minerva.domain.entities.auditEvent.StringAttribute;
 import com.minerva.domain.exceptions.*;
 import com.minerva.domain.valueObject.Money;
 import com.minerva.domain.entities.Entity;
-import com.minerva.domain.valueObject.id.PayIdImpl;
+import com.minerva.domain.valueObject.id.PayId;
 
 import java.time.LocalDateTime;
 import java.util.Set;
@@ -23,7 +23,7 @@ class Pay extends Entity<PayId> {
         if (paymentMethod == null) throw new NullValueException("El método de pago no puede estar vacío.");
         if (amount != null && amount.isLessThan(MIN_AMOUNT)) throw new MinimumAmountException("El MONTO debe ser mayor o igual a S/" + MIN_AMOUNT);
 
-        super(PayIdImpl.generate());
+        super(PayId.generate());
         this.amount = amount;
         this.paymentMethod = paymentMethod;
         this.registrationDate = LocalDateTime.now();

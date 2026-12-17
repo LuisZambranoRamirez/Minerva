@@ -2,7 +2,6 @@ package com.minerva.infrastructure.adapter;
 
 import com.minerva.domain.entities.auditEvent.AuditEvent;
 import com.minerva.domain.entities.user.User;
-import com.minerva.domain.entities.user.UserId;
 import com.minerva.domain.repositories.UserRepository;
 import com.minerva.domain.valueObject.DNI;
 import com.minerva.infrastructure.persistence.entity.AuditEventEntity;

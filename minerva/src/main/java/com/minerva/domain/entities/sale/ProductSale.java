@@ -1,7 +1,7 @@
 package com.minerva.domain.entities.sale;
 
-import com.minerva.domain.entities.product.ProductId;
 import com.minerva.domain.valueObject.Money;
+import com.minerva.domain.valueObject.id.ProductId;
 
 public interface ProductSale {
     ProductId getId();

@@ -6,9 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import com.minerva.domain.entities.customer.CustomerId;
-import com.minerva.domain.entities.sale.PayId;
-import com.minerva.domain.entities.sale.SaleDetailId;
+import com.minerva.domain.valueObject.id.CustomerId;
 import com.minerva.domain.entities.sale.SaleId;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +15,6 @@ import com.minerva.domain.entities.sale.Sale.PayDTO;
 import com.minerva.domain.entities.sale.Sale.SaleDetailDTO;
 import com.minerva.domain.exceptions.DomainException;
 import com.minerva.domain.exceptions.UnexpectedDomainException;
-import com.minerva.domain.valueObject.id.SaleIdImpl;
 import com.minerva.domain.repositories.SaleRepository;
 import com.minerva.infrastructure.persistence.entity.CustomerEntity;
 import com.minerva.infrastructure.persistence.entity.PayEntity;
@@ -107,21 +104,21 @@ public class SaleRepositoryAdapter implements SaleRepository {
 
         return saleEntities.stream()
         .map(sale -> {
-            SaleIdImpl saleIdImpl;
+            com.minerva.domain.valueObject.id.SaleId saleId;
 
             // OJAZOOO, esto hay que revisar porque no creo que el domain expecion deberia manejarse aqui y/o asi
             // aparte, tengo dudas sobre si deberia lanzar UnexpectedDomainException
             try {
-                saleIdImpl = SaleIdImpl.fromString(sale.getSaleId());
+                saleId = com.minerva.domain.valueObject.id.SaleId.fromString(sale.getSaleId());
             } catch (DomainException e) {
                 throw new UnexpectedDomainException("Error al convertir el ID de venta: " + e.getMessage(), e);
             }
 
             List<SaleDetailDTO> saleDetails =
-                    findSaleDetailBySaleId(saleIdImpl);
+                    findSaleDetailBySaleId(saleId);
 
             List<PayDTO> pays =
-                    findPayBySaleId(saleIdImpl);
+                    findPayBySaleId(saleId);
 
             return toDomain(sale, saleDetails, pays);
         })

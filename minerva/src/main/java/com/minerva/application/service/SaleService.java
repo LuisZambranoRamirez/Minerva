@@ -3,7 +3,6 @@ package com.minerva.application.service;
 import com.minerva.domain.constants.Permission;
 import com.minerva.domain.constants.Role;
 import com.minerva.domain.entities.product.Product;
-import com.minerva.domain.entities.product.ProductId;
 import com.minerva.domain.services.Result;
 import com.minerva.domain.repositories.ProductRepository;
 import com.minerva.domain.valueObject.ProductQuantity;
@@ -11,8 +10,8 @@ import com.minerva.domain.entities.sale.Sale;
 import com.minerva.domain.exceptions.DomainException;
 import com.minerva.domain.repositories.SaleRepository;
 import com.minerva.domain.repositories.UserRepository;
-import com.minerva.domain.entities.sale.Sale.SaleDetailCreateDTO;
-import com.minerva.domain.valueObject.id.SaleIdImpl;
+import com.minerva.domain.valueObject.id.ProductId;
+import com.minerva.domain.valueObject.id.SaleId;
 import com.minerva.domain.valueObject.id.UserName;
 import com.minerva.domain.repositories.CustomerRepository;
 
@@ -70,13 +69,13 @@ public class SaleService extends Service {
     public Result<Void> addPaymentToSale(String saleIdStr, List<Sale.PayData> pays) throws UnauthorizedActionException {
         if (getUserRole().lacksPermission(Permission.SALE_ADD_PAYMENT)) 
             throw new UnauthorizedActionException("El usuario no tiene permiso para agregar pagos a ventas.");
-        SaleIdImpl saleIdImpl;
+        SaleId saleId;
         try {
-            saleIdImpl = SaleIdImpl.fromString(saleIdStr);
+            saleId = SaleId.fromString(saleIdStr);
         } catch (DomainException e) {
             return Result.fail(e.getMessage());
         }
-        Optional<Sale> saleOpt = saleRepository.findById(saleIdImpl);
+        Optional<Sale> saleOpt = saleRepository.findById(saleId);
         if (saleOpt.isEmpty()) return Result.fail("Venta no encontrada.");
 
         Sale sale = saleOpt.get();
@@ -97,7 +96,7 @@ public class SaleService extends Service {
         if (getUserRole().lacksPermission(Permission.SALE_FIND_BY_ID)) 
             throw new UnauthorizedActionException("El usuario no tiene permiso para buscar ventas por ID.");
         try {
-            return saleRepository.findById(SaleIdImpl.fromString(saleId)).map(sale -> {
+            return saleRepository.findById(SaleId.fromString(saleId)).map(sale -> {
                 registerUserAction(Permission.SALE_FIND_BY_ID, sale.getId());
                 return sale;
             });

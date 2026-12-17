@@ -1,7 +1,6 @@
 package com.minerva.domain.repositories;
 
 import com.minerva.domain.entities.user.User;
-import com.minerva.domain.entities.user.UserId;
 import com.minerva.domain.entities.auditEvent.AuditEvent;
 import com.minerva.domain.valueObject.DNI;
 
