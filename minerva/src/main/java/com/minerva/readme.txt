@@ -1,5 +1,7 @@
 Nota:
 
+-- Crear dos campos ed temepratura minima y maxima, en base a eso deducir si requiere refrigeraion 
+
 - los limites de dinero y cantidad de producto deben validarse en infrestrtutra,
 
 -- cambiar todos los nombres que terminene en obj por el tipo de dato que son sus contraposiciones
